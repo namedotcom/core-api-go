@@ -190,12 +190,15 @@ func (a *Account) String() string {
 }
 
 var (
-	accountCreditBalanceChangeFieldEventName = big.NewInt(1 << 0)
-	accountCreditBalanceChangeFieldAccountID = big.NewInt(1 << 1)
-	accountCreditBalanceChangeFieldBalance   = big.NewInt(1 << 2)
+	accountCreditBalanceChangeFieldEventID   = big.NewInt(1 << 0)
+	accountCreditBalanceChangeFieldEventName = big.NewInt(1 << 1)
+	accountCreditBalanceChangeFieldAccountID = big.NewInt(1 << 2)
+	accountCreditBalanceChangeFieldBalance   = big.NewInt(1 << 3)
 )
 
 type AccountCreditBalanceChange struct {
+	// Unique, stable identifier (ULID) for this webhook event. Retries, redeliveries, and replays of the same event reuse the same `eventId`. Deduplicate webhook deliveries on `eventId`, never on a hash of the request body.
+	EventID string `json:"eventId" url:"eventId"`
 	// The name of the subscription event
 	EventName *AccountCreditBalanceChangeEventName `json:"eventName,omitempty" url:"eventName,omitempty"`
 	// The account ID the subscription is for
@@ -208,6 +211,13 @@ type AccountCreditBalanceChange struct {
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (a *AccountCreditBalanceChange) GetEventID() string {
+	if a == nil {
+		return ""
+	}
+	return a.EventID
 }
 
 func (a *AccountCreditBalanceChange) GetEventName() *AccountCreditBalanceChangeEventName {
@@ -243,6 +253,13 @@ func (a *AccountCreditBalanceChange) require(field *big.Int) {
 		a.explicitFields = big.NewInt(0)
 	}
 	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetEventID sets the EventID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AccountCreditBalanceChange) SetEventID(eventID string) {
+	a.EventID = eventID
+	a.require(accountCreditBalanceChangeFieldEventID)
 }
 
 // SetEventName sets the EventName field and marks it as non-optional;
@@ -330,13 +347,16 @@ func (a AccountCreditBalanceChangeEventName) Ptr() *AccountCreditBalanceChangeEv
 
 // Payload sent when a domain is removed from the subscribing account.
 var (
-	accountDomainRemovalFieldEventName  = big.NewInt(1 << 0)
-	accountDomainRemovalFieldDomainName = big.NewInt(1 << 1)
-	accountDomainRemovalFieldReason     = big.NewInt(1 << 2)
-	accountDomainRemovalFieldExpireDate = big.NewInt(1 << 3)
+	accountDomainRemovalFieldEventID    = big.NewInt(1 << 0)
+	accountDomainRemovalFieldEventName  = big.NewInt(1 << 1)
+	accountDomainRemovalFieldDomainName = big.NewInt(1 << 2)
+	accountDomainRemovalFieldReason     = big.NewInt(1 << 3)
+	accountDomainRemovalFieldExpireDate = big.NewInt(1 << 4)
 )
 
 type AccountDomainRemoval struct {
+	// Unique, stable identifier (ULID) for this webhook event. Retries, redeliveries, and replays of the same event reuse the same `eventId`. Deduplicate webhook deliveries on `eventId`, never on a hash of the request body.
+	EventID string `json:"eventId" url:"eventId"`
 	// The name of the subscription event
 	EventName AccountDomainRemovalEventName `json:"eventName" url:"eventName"`
 	// The name of the domain that was removed
@@ -351,6 +371,13 @@ type AccountDomainRemoval struct {
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (a *AccountDomainRemoval) GetEventID() string {
+	if a == nil {
+		return ""
+	}
+	return a.EventID
 }
 
 func (a *AccountDomainRemoval) GetEventName() AccountDomainRemovalEventName {
@@ -393,6 +420,13 @@ func (a *AccountDomainRemoval) require(field *big.Int) {
 		a.explicitFields = big.NewInt(0)
 	}
 	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetEventID sets the EventID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AccountDomainRemoval) SetEventID(eventID string) {
+	a.EventID = eventID
+	a.require(accountDomainRemovalFieldEventID)
 }
 
 // SetEventName sets the EventName field and marks it as non-optional;
@@ -1493,13 +1527,16 @@ func (c *ContactRequest) String() string {
 }
 
 var (
-	contactVerificationStatusChangeFieldEventName      = big.NewInt(1 << 0)
-	contactVerificationStatusChangeFieldDomains        = big.NewInt(1 << 1)
-	contactVerificationStatusChangeFieldVerificationID = big.NewInt(1 << 2)
-	contactVerificationStatusChangeFieldVerification   = big.NewInt(1 << 3)
+	contactVerificationStatusChangeFieldEventID        = big.NewInt(1 << 0)
+	contactVerificationStatusChangeFieldEventName      = big.NewInt(1 << 1)
+	contactVerificationStatusChangeFieldDomains        = big.NewInt(1 << 2)
+	contactVerificationStatusChangeFieldVerificationID = big.NewInt(1 << 3)
+	contactVerificationStatusChangeFieldVerification   = big.NewInt(1 << 4)
 )
 
 type ContactVerificationStatusChange struct {
+	// Unique, stable identifier (ULID) for this webhook event. Retries, redeliveries, and replays of the same event reuse the same `eventId`. Deduplicate webhook deliveries on `eventId`, never on a hash of the request body.
+	EventID   string                                   `json:"eventId" url:"eventId"`
 	EventName ContactVerificationStatusChangeEventName `json:"eventName" url:"eventName"`
 	Domains   []string                                 `json:"domains" url:"domains"`
 	// The id of the verification record for the contact. Please note, this is different than the `contact_id` that may be returned in other API contexts. This id specifically relates to the verification and will be different than an `contact_id` for the same contact record in other contexts.
@@ -1511,6 +1548,13 @@ type ContactVerificationStatusChange struct {
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (c *ContactVerificationStatusChange) GetEventID() string {
+	if c == nil {
+		return ""
+	}
+	return c.EventID
 }
 
 func (c *ContactVerificationStatusChange) GetEventName() ContactVerificationStatusChangeEventName {
@@ -1553,6 +1597,13 @@ func (c *ContactVerificationStatusChange) require(field *big.Int) {
 		c.explicitFields = big.NewInt(0)
 	}
 	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetEventID sets the EventID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ContactVerificationStatusChange) SetEventID(eventID string) {
+	c.EventID = eventID
+	c.require(contactVerificationStatusChangeFieldEventID)
 }
 
 // SetEventName sets the EventName field and marks it as non-optional;
@@ -1646,8 +1697,8 @@ func (c ContactVerificationStatusChangeEventName) Ptr() *ContactVerificationStat
 
 type ContactVerificationStatusChangeVerification struct {
 	Status     string
-	Verified   *ContactVerificationStatusChangeVerificationVerified
-	Unverified *ContactVerificationStatusChangeVerificationUnverified
+	Verified   *ContactVerificationStatusChangeVerificationOneOf
+	Unverified *ContactVerificationStatusChangeVerificationOneOf1
 
 	rawJSON json.RawMessage
 }
@@ -1659,14 +1710,14 @@ func (c *ContactVerificationStatusChangeVerification) GetStatus() string {
 	return c.Status
 }
 
-func (c *ContactVerificationStatusChangeVerification) GetVerified() *ContactVerificationStatusChangeVerificationVerified {
+func (c *ContactVerificationStatusChangeVerification) GetVerified() *ContactVerificationStatusChangeVerificationOneOf {
 	if c == nil {
 		return nil
 	}
 	return c.Verified
 }
 
-func (c *ContactVerificationStatusChangeVerification) GetUnverified() *ContactVerificationStatusChangeVerificationUnverified {
+func (c *ContactVerificationStatusChangeVerification) GetUnverified() *ContactVerificationStatusChangeVerificationOneOf1 {
 	if c == nil {
 		return nil
 	}
@@ -1686,13 +1737,13 @@ func (c *ContactVerificationStatusChangeVerification) UnmarshalJSON(data []byte)
 	}
 	switch unmarshaler.Status {
 	case "verified":
-		value := new(ContactVerificationStatusChangeVerificationVerified)
+		value := new(ContactVerificationStatusChangeVerificationOneOf)
 		if err := json.Unmarshal(data, &value); err != nil {
 			return err
 		}
 		c.Verified = value
 	case "unverified":
-		value := new(ContactVerificationStatusChangeVerificationUnverified)
+		value := new(ContactVerificationStatusChangeVerificationOneOf1)
 		if err := json.Unmarshal(data, &value); err != nil {
 			return err
 		}
@@ -1719,8 +1770,8 @@ func (c ContactVerificationStatusChangeVerification) MarshalJSON() ([]byte, erro
 }
 
 type ContactVerificationStatusChangeVerificationVisitor interface {
-	VisitVerified(*ContactVerificationStatusChangeVerificationVerified) error
-	VisitUnverified(*ContactVerificationStatusChangeVerificationUnverified) error
+	VisitVerified(*ContactVerificationStatusChangeVerificationOneOf) error
+	VisitUnverified(*ContactVerificationStatusChangeVerificationOneOf1) error
 }
 
 func (c *ContactVerificationStatusChangeVerification) Accept(visitor ContactVerificationStatusChangeVerificationVisitor) error {
@@ -1770,13 +1821,7 @@ func (c *ContactVerificationStatusChangeVerification) validate() error {
 	return nil
 }
 
-var (
-	contactVerificationStatusChangeVerificationUnverifiedFieldVerifyBy = big.NewInt(1 << 0)
-)
-
-type ContactVerificationStatusChangeVerificationUnverified struct {
-	// The date when the contact should be verified by.
-	VerifyBy time.Time `json:"verifyBy" url:"verifyBy"`
+type ContactVerificationStatusChangeVerificationOneOf struct {
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -1785,47 +1830,27 @@ type ContactVerificationStatusChangeVerificationUnverified struct {
 	rawJSON         json.RawMessage
 }
 
-func (c *ContactVerificationStatusChangeVerificationUnverified) GetVerifyBy() time.Time {
-	if c == nil {
-		return time.Time{}
-	}
-	return c.VerifyBy
-}
-
-func (c *ContactVerificationStatusChangeVerificationUnverified) GetExtraProperties() map[string]interface{} {
+func (c *ContactVerificationStatusChangeVerificationOneOf) GetExtraProperties() map[string]interface{} {
 	if c == nil {
 		return nil
 	}
 	return c.extraProperties
 }
 
-func (c *ContactVerificationStatusChangeVerificationUnverified) require(field *big.Int) {
+func (c *ContactVerificationStatusChangeVerificationOneOf) require(field *big.Int) {
 	if c.explicitFields == nil {
 		c.explicitFields = big.NewInt(0)
 	}
 	c.explicitFields.Or(c.explicitFields, field)
 }
 
-// SetVerifyBy sets the VerifyBy field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *ContactVerificationStatusChangeVerificationUnverified) SetVerifyBy(verifyBy time.Time) {
-	c.VerifyBy = verifyBy
-	c.require(contactVerificationStatusChangeVerificationUnverifiedFieldVerifyBy)
-}
-
-func (c *ContactVerificationStatusChangeVerificationUnverified) UnmarshalJSON(data []byte) error {
-	type embed ContactVerificationStatusChangeVerificationUnverified
-	var unmarshaler = struct {
-		embed
-		VerifyBy *internal.DateTime `json:"verifyBy"`
-	}{
-		embed: embed(*c),
-	}
-	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+func (c *ContactVerificationStatusChangeVerificationOneOf) UnmarshalJSON(data []byte) error {
+	type unmarshaler ContactVerificationStatusChangeVerificationOneOf
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
 		return err
 	}
-	*c = ContactVerificationStatusChangeVerificationUnverified(unmarshaler.embed)
-	c.VerifyBy = unmarshaler.VerifyBy.Time()
+	*c = ContactVerificationStatusChangeVerificationOneOf(value)
 	extraProperties, err := internal.ExtractExtraProperties(data, *c)
 	if err != nil {
 		return err
@@ -1835,20 +1860,18 @@ func (c *ContactVerificationStatusChangeVerificationUnverified) UnmarshalJSON(da
 	return nil
 }
 
-func (c *ContactVerificationStatusChangeVerificationUnverified) MarshalJSON() ([]byte, error) {
-	type embed ContactVerificationStatusChangeVerificationUnverified
+func (c *ContactVerificationStatusChangeVerificationOneOf) MarshalJSON() ([]byte, error) {
+	type embed ContactVerificationStatusChangeVerificationOneOf
 	var marshaler = struct {
 		embed
-		VerifyBy *internal.DateTime `json:"verifyBy"`
 	}{
-		embed:    embed(*c),
-		VerifyBy: internal.NewDateTime(c.VerifyBy),
+		embed: embed(*c),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
 	return json.Marshal(explicitMarshaler)
 }
 
-func (c *ContactVerificationStatusChangeVerificationUnverified) String() string {
+func (c *ContactVerificationStatusChangeVerificationOneOf) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -1863,7 +1886,13 @@ func (c *ContactVerificationStatusChangeVerificationUnverified) String() string 
 	return fmt.Sprintf("%#v", c)
 }
 
-type ContactVerificationStatusChangeVerificationVerified struct {
+var (
+	contactVerificationStatusChangeVerificationOneOf1FieldVerifyBy = big.NewInt(1 << 0)
+)
+
+type ContactVerificationStatusChangeVerificationOneOf1 struct {
+	// The date when the contact should be verified by.
+	VerifyBy time.Time `json:"verifyBy" url:"verifyBy"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -1872,27 +1901,47 @@ type ContactVerificationStatusChangeVerificationVerified struct {
 	rawJSON         json.RawMessage
 }
 
-func (c *ContactVerificationStatusChangeVerificationVerified) GetExtraProperties() map[string]interface{} {
+func (c *ContactVerificationStatusChangeVerificationOneOf1) GetVerifyBy() time.Time {
+	if c == nil {
+		return time.Time{}
+	}
+	return c.VerifyBy
+}
+
+func (c *ContactVerificationStatusChangeVerificationOneOf1) GetExtraProperties() map[string]interface{} {
 	if c == nil {
 		return nil
 	}
 	return c.extraProperties
 }
 
-func (c *ContactVerificationStatusChangeVerificationVerified) require(field *big.Int) {
+func (c *ContactVerificationStatusChangeVerificationOneOf1) require(field *big.Int) {
 	if c.explicitFields == nil {
 		c.explicitFields = big.NewInt(0)
 	}
 	c.explicitFields.Or(c.explicitFields, field)
 }
 
-func (c *ContactVerificationStatusChangeVerificationVerified) UnmarshalJSON(data []byte) error {
-	type unmarshaler ContactVerificationStatusChangeVerificationVerified
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
+// SetVerifyBy sets the VerifyBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ContactVerificationStatusChangeVerificationOneOf1) SetVerifyBy(verifyBy time.Time) {
+	c.VerifyBy = verifyBy
+	c.require(contactVerificationStatusChangeVerificationOneOf1FieldVerifyBy)
+}
+
+func (c *ContactVerificationStatusChangeVerificationOneOf1) UnmarshalJSON(data []byte) error {
+	type embed ContactVerificationStatusChangeVerificationOneOf1
+	var unmarshaler = struct {
+		embed
+		VerifyBy *internal.DateTime `json:"verifyBy"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
 		return err
 	}
-	*c = ContactVerificationStatusChangeVerificationVerified(value)
+	*c = ContactVerificationStatusChangeVerificationOneOf1(unmarshaler.embed)
+	c.VerifyBy = unmarshaler.VerifyBy.Time()
 	extraProperties, err := internal.ExtractExtraProperties(data, *c)
 	if err != nil {
 		return err
@@ -1902,18 +1951,20 @@ func (c *ContactVerificationStatusChangeVerificationVerified) UnmarshalJSON(data
 	return nil
 }
 
-func (c *ContactVerificationStatusChangeVerificationVerified) MarshalJSON() ([]byte, error) {
-	type embed ContactVerificationStatusChangeVerificationVerified
+func (c *ContactVerificationStatusChangeVerificationOneOf1) MarshalJSON() ([]byte, error) {
+	type embed ContactVerificationStatusChangeVerificationOneOf1
 	var marshaler = struct {
 		embed
+		VerifyBy *internal.DateTime `json:"verifyBy"`
 	}{
-		embed: embed(*c),
+		embed:    embed(*c),
+		VerifyBy: internal.NewDateTime(c.VerifyBy),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
 	return json.Marshal(explicitMarshaler)
 }
 
-func (c *ContactVerificationStatusChangeVerificationVerified) String() string {
+func (c *ContactVerificationStatusChangeVerificationOneOf1) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -2199,12 +2250,15 @@ type CreateDate = time.Time
 
 // Payload sent when a domain in the subscribing account expires and the grace period starts. This event is informational; it is separate from lock, removal, and transfer-out events.
 var (
-	domainExpirationFieldEventName      = big.NewInt(1 << 0)
-	domainExpirationFieldDomainName     = big.NewInt(1 << 1)
-	domainExpirationFieldExpirationDate = big.NewInt(1 << 2)
+	domainExpirationFieldEventID        = big.NewInt(1 << 0)
+	domainExpirationFieldEventName      = big.NewInt(1 << 1)
+	domainExpirationFieldDomainName     = big.NewInt(1 << 2)
+	domainExpirationFieldExpirationDate = big.NewInt(1 << 3)
 )
 
 type DomainExpiration struct {
+	// Unique, stable identifier (ULID) for this webhook event. Retries, redeliveries, and replays of the same event reuse the same `eventId`. Deduplicate webhook deliveries on `eventId`, never on a hash of the request body.
+	EventID string `json:"eventId" url:"eventId"`
 	// The name of the subscription event.
 	EventName DomainExpirationEventName `json:"eventName" url:"eventName"`
 	// The name of the expired domain.
@@ -2217,6 +2271,13 @@ type DomainExpiration struct {
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (d *DomainExpiration) GetEventID() string {
+	if d == nil {
+		return ""
+	}
+	return d.EventID
 }
 
 func (d *DomainExpiration) GetEventName() DomainExpirationEventName {
@@ -2252,6 +2313,13 @@ func (d *DomainExpiration) require(field *big.Int) {
 		d.explicitFields = big.NewInt(0)
 	}
 	d.explicitFields.Or(d.explicitFields, field)
+}
+
+// SetEventID sets the EventID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DomainExpiration) SetEventID(eventID string) {
+	d.EventID = eventID
+	d.require(domainExpirationFieldEventID)
 }
 
 // SetEventName sets the EventName field and marks it as non-optional;
@@ -2346,14 +2414,17 @@ func (d DomainExpirationEventName) Ptr() *DomainExpirationEventName {
 }
 
 var (
-	domainLockStatusChangeFieldEventName        = big.NewInt(1 << 0)
-	domainLockStatusChangeFieldDomainName       = big.NewInt(1 << 1)
-	domainLockStatusChangeFieldAction           = big.NewInt(1 << 2)
-	domainLockStatusChangeFieldLockType         = big.NewInt(1 << 3)
-	domainLockStatusChangeFieldRegistryStatuses = big.NewInt(1 << 4)
+	domainLockStatusChangeFieldEventID          = big.NewInt(1 << 0)
+	domainLockStatusChangeFieldEventName        = big.NewInt(1 << 1)
+	domainLockStatusChangeFieldDomainName       = big.NewInt(1 << 2)
+	domainLockStatusChangeFieldAction           = big.NewInt(1 << 3)
+	domainLockStatusChangeFieldLockType         = big.NewInt(1 << 4)
+	domainLockStatusChangeFieldRegistryStatuses = big.NewInt(1 << 5)
 )
 
 type DomainLockStatusChange struct {
+	// Unique, stable identifier (ULID) for this webhook event. Retries, redeliveries, and replays of the same event reuse the same `eventId`. Deduplicate webhook deliveries on `eventId`, never on a hash of the request body.
+	EventID   string                          `json:"eventId" url:"eventId"`
 	EventName DomainLockStatusChangeEventName `json:"eventName" url:"eventName"`
 	// Fully-qualified domain name
 	DomainName string                       `json:"domainName" url:"domainName"`
@@ -2368,6 +2439,13 @@ type DomainLockStatusChange struct {
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (d *DomainLockStatusChange) GetEventID() string {
+	if d == nil {
+		return ""
+	}
+	return d.EventID
 }
 
 func (d *DomainLockStatusChange) GetEventName() DomainLockStatusChangeEventName {
@@ -2417,6 +2495,13 @@ func (d *DomainLockStatusChange) require(field *big.Int) {
 		d.explicitFields = big.NewInt(0)
 	}
 	d.explicitFields.Or(d.explicitFields, field)
+}
+
+// SetEventID sets the EventID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DomainLockStatusChange) SetEventID(eventID string) {
+	d.EventID = eventID
+	d.require(domainLockStatusChangeFieldEventID)
 }
 
 // SetEventName sets the EventName field and marks it as non-optional;
@@ -2583,24 +2668,27 @@ type DomainName = string
 
 // Payload sent when a registry reports that a domain must remediate a policy compliance issue before a deadline. By default, name.com emails the registrant; subscribing replaces that email so you can notify the end user from these fields. If you have signed an addendum to assume all email responsibility, name.com does not send the email and this webhook is the only delivery path. Whitelabeled branding is applied to the email when your account has it configured.
 var (
-	domainRegistryComplianceNoticeFieldEventName                 = big.NewInt(1 << 0)
-	domainRegistryComplianceNoticeFieldDomainName                = big.NewInt(1 << 1)
-	domainRegistryComplianceNoticeFieldPolicy                    = big.NewInt(1 << 2)
-	domainRegistryComplianceNoticeFieldPolicyName                = big.NewInt(1 << 3)
-	domainRegistryComplianceNoticeFieldPolicyURL                 = big.NewInt(1 << 4)
-	domainRegistryComplianceNoticeFieldRegistryName              = big.NewInt(1 << 5)
-	domainRegistryComplianceNoticeFieldRegistryEmail             = big.NewInt(1 << 6)
-	domainRegistryComplianceNoticeFieldOriginalMessageID         = big.NewInt(1 << 7)
-	domainRegistryComplianceNoticeFieldIssueDescription          = big.NewInt(1 << 8)
-	domainRegistryComplianceNoticeFieldRemediationInstructions   = big.NewInt(1 << 9)
-	domainRegistryComplianceNoticeFieldAgreementReminder         = big.NewInt(1 << 10)
-	domainRegistryComplianceNoticeFieldNoncomplianceConsequences = big.NewInt(1 << 11)
-	domainRegistryComplianceNoticeFieldContactInstructions       = big.NewInt(1 << 12)
-	domainRegistryComplianceNoticeFieldComplianceDeadline        = big.NewInt(1 << 13)
-	domainRegistryComplianceNoticeFieldRemediationPeriodDays     = big.NewInt(1 << 14)
+	domainRegistryComplianceNoticeFieldEventID                   = big.NewInt(1 << 0)
+	domainRegistryComplianceNoticeFieldEventName                 = big.NewInt(1 << 1)
+	domainRegistryComplianceNoticeFieldDomainName                = big.NewInt(1 << 2)
+	domainRegistryComplianceNoticeFieldPolicy                    = big.NewInt(1 << 3)
+	domainRegistryComplianceNoticeFieldPolicyName                = big.NewInt(1 << 4)
+	domainRegistryComplianceNoticeFieldPolicyURL                 = big.NewInt(1 << 5)
+	domainRegistryComplianceNoticeFieldRegistryName              = big.NewInt(1 << 6)
+	domainRegistryComplianceNoticeFieldRegistryEmail             = big.NewInt(1 << 7)
+	domainRegistryComplianceNoticeFieldOriginalMessageID         = big.NewInt(1 << 8)
+	domainRegistryComplianceNoticeFieldIssueDescription          = big.NewInt(1 << 9)
+	domainRegistryComplianceNoticeFieldRemediationInstructions   = big.NewInt(1 << 10)
+	domainRegistryComplianceNoticeFieldAgreementReminder         = big.NewInt(1 << 11)
+	domainRegistryComplianceNoticeFieldNoncomplianceConsequences = big.NewInt(1 << 12)
+	domainRegistryComplianceNoticeFieldContactInstructions       = big.NewInt(1 << 13)
+	domainRegistryComplianceNoticeFieldComplianceDeadline        = big.NewInt(1 << 14)
+	domainRegistryComplianceNoticeFieldRemediationPeriodDays     = big.NewInt(1 << 15)
 )
 
 type DomainRegistryComplianceNotice struct {
+	// Unique, stable identifier (ULID) for this webhook event. Retries, redeliveries, and replays of the same event reuse the same `eventId`. Deduplicate webhook deliveries on `eventId`, never on a hash of the request body.
+	EventID string `json:"eventId" url:"eventId"`
 	// The name of the subscription event.
 	EventName DomainRegistryComplianceNoticeEventName `json:"eventName" url:"eventName"`
 	// The domain subject to the registry compliance notice.
@@ -2637,6 +2725,13 @@ type DomainRegistryComplianceNotice struct {
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (d *DomainRegistryComplianceNotice) GetEventID() string {
+	if d == nil {
+		return ""
+	}
+	return d.EventID
 }
 
 func (d *DomainRegistryComplianceNotice) GetEventName() DomainRegistryComplianceNoticeEventName {
@@ -2756,6 +2851,13 @@ func (d *DomainRegistryComplianceNotice) require(field *big.Int) {
 		d.explicitFields = big.NewInt(0)
 	}
 	d.explicitFields.Or(d.explicitFields, field)
+}
+
+// SetEventID sets the EventID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DomainRegistryComplianceNotice) SetEventID(eventID string) {
+	d.EventID = eventID
+	d.require(domainRegistryComplianceNoticeFieldEventID)
 }
 
 // SetEventName sets the EventName field and marks it as non-optional;
@@ -2961,15 +3063,18 @@ func (d DomainRegistryComplianceNoticePolicy) Ptr() *DomainRegistryComplianceNot
 
 // Payload sent when a domain create request fails after asynchronous registry processing. Most domain creates succeed immediately; this event covers the case where the registry initially accepts processing but later rejects or fails the registration.
 var (
-	domainRegistryRejectionFieldEventName   = big.NewInt(1 << 0)
-	domainRegistryRejectionFieldDomainName  = big.NewInt(1 << 1)
-	domainRegistryRejectionFieldOrderID     = big.NewInt(1 << 2)
-	domainRegistryRejectionFieldOrderItemID = big.NewInt(1 << 3)
-	domainRegistryRejectionFieldOccurredAt  = big.NewInt(1 << 4)
-	domainRegistryRejectionFieldReason      = big.NewInt(1 << 5)
+	domainRegistryRejectionFieldEventID     = big.NewInt(1 << 0)
+	domainRegistryRejectionFieldEventName   = big.NewInt(1 << 1)
+	domainRegistryRejectionFieldDomainName  = big.NewInt(1 << 2)
+	domainRegistryRejectionFieldOrderID     = big.NewInt(1 << 3)
+	domainRegistryRejectionFieldOrderItemID = big.NewInt(1 << 4)
+	domainRegistryRejectionFieldOccurredAt  = big.NewInt(1 << 5)
+	domainRegistryRejectionFieldReason      = big.NewInt(1 << 6)
 )
 
 type DomainRegistryRejection struct {
+	// Unique, stable identifier (ULID) for this webhook event. Retries, redeliveries, and replays of the same event reuse the same `eventId`. Deduplicate webhook deliveries on `eventId`, never on a hash of the request body.
+	EventID string `json:"eventId" url:"eventId"`
 	// The name of the subscription event.
 	EventName DomainRegistryRejectionEventName `json:"eventName" url:"eventName"`
 	// The domain name that failed to register.
@@ -2988,6 +3093,13 @@ type DomainRegistryRejection struct {
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (d *DomainRegistryRejection) GetEventID() string {
+	if d == nil {
+		return ""
+	}
+	return d.EventID
 }
 
 func (d *DomainRegistryRejection) GetEventName() DomainRegistryRejectionEventName {
@@ -3044,6 +3156,13 @@ func (d *DomainRegistryRejection) require(field *big.Int) {
 		d.explicitFields = big.NewInt(0)
 	}
 	d.explicitFields.Or(d.explicitFields, field)
+}
+
+// SetEventID sets the EventID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DomainRegistryRejection) SetEventID(eventID string) {
+	d.EventID = eventID
+	d.require(domainRegistryRejectionFieldEventID)
 }
 
 // SetEventName sets the EventName field and marks it as non-optional;
@@ -3422,15 +3541,18 @@ func (d *DomainResponsePayload) String() string {
 
 // Payload sent when a domain transfers IN to the webhook subscribers account from another name.com account.
 var (
-	domainTransferInternalInStatusChangeFieldEventName            = big.NewInt(1 << 0)
-	domainTransferInternalInStatusChangeFieldSourceAccountID      = big.NewInt(1 << 1)
-	domainTransferInternalInStatusChangeFieldDestinationAccountID = big.NewInt(1 << 2)
-	domainTransferInternalInStatusChangeFieldStatus               = big.NewInt(1 << 3)
-	domainTransferInternalInStatusChangeFieldOccurredAt           = big.NewInt(1 << 4)
-	domainTransferInternalInStatusChangeFieldDomain               = big.NewInt(1 << 5)
+	domainTransferInternalInStatusChangeFieldEventID              = big.NewInt(1 << 0)
+	domainTransferInternalInStatusChangeFieldEventName            = big.NewInt(1 << 1)
+	domainTransferInternalInStatusChangeFieldSourceAccountID      = big.NewInt(1 << 2)
+	domainTransferInternalInStatusChangeFieldDestinationAccountID = big.NewInt(1 << 3)
+	domainTransferInternalInStatusChangeFieldStatus               = big.NewInt(1 << 4)
+	domainTransferInternalInStatusChangeFieldOccurredAt           = big.NewInt(1 << 5)
+	domainTransferInternalInStatusChangeFieldDomain               = big.NewInt(1 << 6)
 )
 
 type DomainTransferInternalInStatusChange struct {
+	// Unique, stable identifier (ULID) for this webhook event. Retries, redeliveries, and replays of the same event reuse the same `eventId`. Deduplicate webhook deliveries on `eventId`, never on a hash of the request body.
+	EventID string `json:"eventId" url:"eventId"`
 	// The name of the subscription event.
 	EventName DomainTransferInternalInStatusChangeEventName `json:"eventName" url:"eventName"`
 	// The account id that previously owned the domain.
@@ -3447,6 +3569,13 @@ type DomainTransferInternalInStatusChange struct {
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (d *DomainTransferInternalInStatusChange) GetEventID() string {
+	if d == nil {
+		return ""
+	}
+	return d.EventID
 }
 
 func (d *DomainTransferInternalInStatusChange) GetEventName() DomainTransferInternalInStatusChangeEventName {
@@ -3503,6 +3632,13 @@ func (d *DomainTransferInternalInStatusChange) require(field *big.Int) {
 		d.explicitFields = big.NewInt(0)
 	}
 	d.explicitFields.Or(d.explicitFields, field)
+}
+
+// SetEventID sets the EventID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DomainTransferInternalInStatusChange) SetEventID(eventID string) {
+	d.EventID = eventID
+	d.require(domainTransferInternalInStatusChangeFieldEventID)
 }
 
 // SetEventName sets the EventName field and marks it as non-optional;
@@ -3638,16 +3774,19 @@ func (d DomainTransferInternalInStatusChangeStatus) Ptr() *DomainTransferInterna
 
 // Payload sent when a domain transfers OUT from the webhook subscriber's account to another name.com account.
 var (
-	domainTransferInternalOutStatusChangeFieldEventName            = big.NewInt(1 << 0)
-	domainTransferInternalOutStatusChangeFieldTransferID           = big.NewInt(1 << 1)
-	domainTransferInternalOutStatusChangeFieldSourceAccountID      = big.NewInt(1 << 2)
-	domainTransferInternalOutStatusChangeFieldDestinationAccountID = big.NewInt(1 << 3)
-	domainTransferInternalOutStatusChangeFieldStatus               = big.NewInt(1 << 4)
-	domainTransferInternalOutStatusChangeFieldOccurredAt           = big.NewInt(1 << 5)
-	domainTransferInternalOutStatusChangeFieldDomain               = big.NewInt(1 << 6)
+	domainTransferInternalOutStatusChangeFieldEventID              = big.NewInt(1 << 0)
+	domainTransferInternalOutStatusChangeFieldEventName            = big.NewInt(1 << 1)
+	domainTransferInternalOutStatusChangeFieldTransferID           = big.NewInt(1 << 2)
+	domainTransferInternalOutStatusChangeFieldSourceAccountID      = big.NewInt(1 << 3)
+	domainTransferInternalOutStatusChangeFieldDestinationAccountID = big.NewInt(1 << 4)
+	domainTransferInternalOutStatusChangeFieldStatus               = big.NewInt(1 << 5)
+	domainTransferInternalOutStatusChangeFieldOccurredAt           = big.NewInt(1 << 6)
+	domainTransferInternalOutStatusChangeFieldDomain               = big.NewInt(1 << 7)
 )
 
 type DomainTransferInternalOutStatusChange struct {
+	// Unique, stable identifier (ULID) for this webhook event. Retries, redeliveries, and replays of the same event reuse the same `eventId`. Deduplicate webhook deliveries on `eventId`, never on a hash of the request body.
+	EventID string `json:"eventId" url:"eventId"`
 	// The name of the subscription event.
 	EventName DomainTransferInternalOutStatusChangeEventName `json:"eventName" url:"eventName"`
 	// The internal transfer ID for this move, when available. Omitted when no transfer ID has been assigned for the event.
@@ -3666,6 +3805,13 @@ type DomainTransferInternalOutStatusChange struct {
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (d *DomainTransferInternalOutStatusChange) GetEventID() string {
+	if d == nil {
+		return ""
+	}
+	return d.EventID
 }
 
 func (d *DomainTransferInternalOutStatusChange) GetEventName() DomainTransferInternalOutStatusChangeEventName {
@@ -3729,6 +3875,13 @@ func (d *DomainTransferInternalOutStatusChange) require(field *big.Int) {
 		d.explicitFields = big.NewInt(0)
 	}
 	d.explicitFields.Or(d.explicitFields, field)
+}
+
+// SetEventID sets the EventID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DomainTransferInternalOutStatusChange) SetEventID(eventID string) {
+	d.EventID = eventID
+	d.require(domainTransferInternalOutStatusChangeFieldEventID)
 }
 
 // SetEventName sets the EventName field and marks it as non-optional;
@@ -3871,13 +4024,16 @@ func (d DomainTransferInternalOutStatusChangeStatus) Ptr() *DomainTransferIntern
 
 // Payload for `domain.transfer_out.status_change`. `completed` means the domain left name.com. `canceled` means the outbound transfer is no longer pending at the registry.
 var (
-	domainTransferOutStatusChangeFieldEventName        = big.NewInt(1 << 0)
-	domainTransferOutStatusChangeFieldDomainName       = big.NewInt(1 << 1)
-	domainTransferOutStatusChangeFieldStatus           = big.NewInt(1 << 2)
-	domainTransferOutStatusChangeFieldRegistryClientID = big.NewInt(1 << 3)
+	domainTransferOutStatusChangeFieldEventID          = big.NewInt(1 << 0)
+	domainTransferOutStatusChangeFieldEventName        = big.NewInt(1 << 1)
+	domainTransferOutStatusChangeFieldDomainName       = big.NewInt(1 << 2)
+	domainTransferOutStatusChangeFieldStatus           = big.NewInt(1 << 3)
+	domainTransferOutStatusChangeFieldRegistryClientID = big.NewInt(1 << 4)
 )
 
 type DomainTransferOutStatusChange struct {
+	// Unique, stable identifier (ULID) for this webhook event. Retries, redeliveries, and replays of the same event reuse the same `eventId`. Deduplicate webhook deliveries on `eventId`, never on a hash of the request body.
+	EventID string `json:"eventId" url:"eventId"`
 	// The name of the subscription event.
 	EventName DomainTransferOutStatusChangeEventName `json:"eventName" url:"eventName"`
 	// The domain whose outbound transfer status changed. For `completed`, the domain has left name.com; for `initiated` and `canceled`, it remains on the losing account.
@@ -3892,6 +4048,13 @@ type DomainTransferOutStatusChange struct {
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (d *DomainTransferOutStatusChange) GetEventID() string {
+	if d == nil {
+		return ""
+	}
+	return d.EventID
 }
 
 func (d *DomainTransferOutStatusChange) GetEventName() DomainTransferOutStatusChangeEventName {
@@ -3934,6 +4097,13 @@ func (d *DomainTransferOutStatusChange) require(field *big.Int) {
 		d.explicitFields = big.NewInt(0)
 	}
 	d.explicitFields.Or(d.explicitFields, field)
+}
+
+// SetEventID sets the EventID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DomainTransferOutStatusChange) SetEventID(eventID string) {
+	d.EventID = eventID
+	d.require(domainTransferOutStatusChangeFieldEventID)
 }
 
 // SetEventName sets the EventName field and marks it as non-optional;
@@ -4054,13 +4224,16 @@ func (d DomainTransferOutStatusChangeStatus) Ptr() *DomainTransferOutStatusChang
 
 // Payload sent when a domain transfer IN to name.com is processing. This schema represents transfer-in events where name.com is the gaining registrar.
 var (
-	domainTransferStatusChangeFieldEventName  = big.NewInt(1 << 0)
-	domainTransferStatusChangeFieldDomainName = big.NewInt(1 << 1)
-	domainTransferStatusChangeFieldStatus     = big.NewInt(1 << 2)
-	domainTransferStatusChangeFieldWarning    = big.NewInt(1 << 3)
+	domainTransferStatusChangeFieldEventID    = big.NewInt(1 << 0)
+	domainTransferStatusChangeFieldEventName  = big.NewInt(1 << 1)
+	domainTransferStatusChangeFieldDomainName = big.NewInt(1 << 2)
+	domainTransferStatusChangeFieldStatus     = big.NewInt(1 << 3)
+	domainTransferStatusChangeFieldWarning    = big.NewInt(1 << 4)
 )
 
 type DomainTransferStatusChange struct {
+	// Unique, stable identifier (ULID) for this webhook event. Retries, redeliveries, and replays of the same event reuse the same `eventId`. Deduplicate webhook deliveries on `eventId`, never on a hash of the request body.
+	EventID string `json:"eventId" url:"eventId"`
 	// The name of the subscription event
 	EventName DomainTransferStatusChangeEventName `json:"eventName" url:"eventName"`
 	// The domain that the transfer status has changed for
@@ -4074,6 +4247,13 @@ type DomainTransferStatusChange struct {
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (d *DomainTransferStatusChange) GetEventID() string {
+	if d == nil {
+		return ""
+	}
+	return d.EventID
 }
 
 func (d *DomainTransferStatusChange) GetEventName() DomainTransferStatusChangeEventName {
@@ -4116,6 +4296,13 @@ func (d *DomainTransferStatusChange) require(field *big.Int) {
 		d.explicitFields = big.NewInt(0)
 	}
 	d.explicitFields.Or(d.explicitFields, field)
+}
+
+// SetEventID sets the EventID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DomainTransferStatusChange) SetEventID(eventID string) {
+	d.EventID = eventID
+	d.require(domainTransferStatusChangeFieldEventID)
 }
 
 // SetEventName sets the EventName field and marks it as non-optional;
@@ -7080,4 +7267,90 @@ func (v *VanityNameserver) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", v)
+}
+
+// Common envelope fields included on every outbound webhook notification body.
+var (
+	webhookBasePayloadFieldEventID = big.NewInt(1 << 0)
+)
+
+type WebhookBasePayload struct {
+	// Unique, stable identifier (ULID) for this webhook event. Retries, redeliveries, and replays of the same event reuse the same `eventId`. Deduplicate webhook deliveries on `eventId`, never on a hash of the request body.
+	EventID string `json:"eventId" url:"eventId"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (w *WebhookBasePayload) GetEventID() string {
+	if w == nil {
+		return ""
+	}
+	return w.EventID
+}
+
+func (w *WebhookBasePayload) GetExtraProperties() map[string]interface{} {
+	if w == nil {
+		return nil
+	}
+	return w.extraProperties
+}
+
+func (w *WebhookBasePayload) require(field *big.Int) {
+	if w.explicitFields == nil {
+		w.explicitFields = big.NewInt(0)
+	}
+	w.explicitFields.Or(w.explicitFields, field)
+}
+
+// SetEventID sets the EventID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WebhookBasePayload) SetEventID(eventID string) {
+	w.EventID = eventID
+	w.require(webhookBasePayloadFieldEventID)
+}
+
+func (w *WebhookBasePayload) UnmarshalJSON(data []byte) error {
+	type unmarshaler WebhookBasePayload
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*w = WebhookBasePayload(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *w)
+	if err != nil {
+		return err
+	}
+	w.extraProperties = extraProperties
+	w.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (w *WebhookBasePayload) MarshalJSON() ([]byte, error) {
+	type embed WebhookBasePayload
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*w),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, w.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (w *WebhookBasePayload) String() string {
+	if w == nil {
+		return "<nil>"
+	}
+	if len(w.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(w.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(w); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", w)
 }
